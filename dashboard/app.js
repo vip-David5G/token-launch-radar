@@ -141,7 +141,9 @@
     var list = sorted(filtered());
     if (!list.length) return '<div class="panel"><div class="empty"><h2>No protocol matches that filter</h2><p>Clear the search or pick another category to see the board again.</p><button class="btn primary" type="button" data-act="clear">Clear filters</button></div></div>';
     var max = 1;
-    list.forEach(function (r) { var v = shown(r); if (v > max) max = v; });
+    // Bars scale to the whole board's top value, not the filtered list's,
+    // so a filtered view keeps the same scale as the full board.
+    ROWS.forEach(function (r) { var v = shown(r); if (v > max) max = v; });
     var rows = list.map(function (r) {
       var v = shown(r), g = r.chg === null ? 'n/a' : pct(r.chg), gc = r.chg === null ? '' : r.chg >= 0 ? 'pos' : 'neg';
       return '<tr data-slug="' + esc(r.slug) + '" tabindex="0"><td class="num">' + r.rank + '</td><td><div class="name"><b>' + esc(r.name) + '</b><span class="sub">' + esc(r.cat) + ' on ' + esc(r.chains.length ? r.chains.slice(0, 2).join(', ') : 'an unnamed chain') + (r.wl ? ' · watchlist' : '') + '</span></div></td><td class="num">' + usd(r.tvl) + '</td><td class="num ' + gc + '">' + g + '</td><td class="num">' + age(r.age) + '</td><td><div class="imp"><div class="bar" aria-hidden="true"><i style="width:' + Math.max(3, Math.round((v / max) * 100)) + '%"></i></div><span class="num">' + usd(v) + '</span></div></td><td class="num">' + r.cm.toFixed(2) + 'x</td><td><span class="tag">no token</span></td></tr>';
@@ -161,6 +163,9 @@
     var compHTML = comps.length ? '<div class="panel"><div class="twarp"><table class="comps"><thead><tr><th scope="col">Tokenized peer</th><th scope="col">Market cap</th><th scope="col">TVL</th><th scope="col">mcap / TVL</th></tr></thead><tbody>' +
       comps.map(function (c) { return '<tr><td><b>' + esc(c[0]) + '</b></td><td class="num">' + usd(c[1]) + '</td><td class="num">' + usd(c[2]) + '</td><td class="num">' + (c[1] / c[2]).toFixed(2) + 'x</td></tr>'; }).join('') + '</tbody></table></div></div>'
       : '<p class="sub">No tokenized peer in this category records a market cap, so the multiple falls back to the global median ' + D.gm.toFixed(3) + '.</p>';
+    var compNote = '';
+    if (comps.length === 1) compNote = '<p class="sub">Only one tokenized peer in this category, so the multiple falls back to the global median ' + D.gm.toFixed(3) + ' — this peer does not set it.</p>';
+    else if (comps.length === 2) compNote = '<p class="sub">Only two tokenized peers in this category, so the multiple falls back to the global median ' + D.gm.toFixed(3) + ' — these peers do not set it.</p>';
     var eq = [['TVL', usd(r.tvl)], ['Category multiple (' + r.cat + ')', r.cm.toFixed(2) + 'x'], ['Seven-day growth', pct(r.chg)], ['Growth multiplier', gMult(r).toFixed(2) + 'x'], ['Maturity multiplier (' + age(r.age) + ' with no token)', mMult(r).toFixed(2) + 'x'], ['Breadth multiplier (' + r.chains.length + ' chain' + (r.chains.length === 1 ? '' : 's') + ')', bMult(r).toFixed(2) + 'x']];
     var stepsHTML = steps(r).map(function (s) {
       var at = s.indexOf(' Cost: ');
@@ -171,7 +176,7 @@
       eq.map(function (e) { return '<div><span>' + esc(e[0]) + '</span><b class="num">' + esc(e[1]) + '</b></div>'; }).join('') +
       '<div class="tot"><span>Implied value</span><b class="num">' + usd(r.imp) + '</b></div></div>' +
       '<p class="sub">TVL x multiple x growth x maturity x breadth, rounded. This is the model\u2019s estimate, not a price; the protocol records no token.</p></section>' +
-      '<section class="dsec"><h3>Category comparables — top tokenized peers in ' + esc(r.cat) + '</h3>' + compHTML + '</section>' +
+      '<section class="dsec"><h3>Category comparables — top tokenized peers in ' + esc(r.cat) + '</h3>' + compHTML + compNote + '</section>' +
       '<section class="dsec"><h3>Farm plan — 7 steps</h3><ol class="steps">' + stepsHTML + '</ol></section></div>';
   }
   function modelHTML() {
@@ -192,12 +197,12 @@
     var h = '<div class="shell"><header class="top"><div class="brand"><span class="dot"></span><b>TOKEN RADAR · model ' + esc(D.v) + '</b></div><div class="topmeta"><span>Snapshot ' + esc(D.as_of) + '</span><span>DeFiLlama protocol index</span><span>No token on record = pre-token</span></div></header>';
     if (S.view) { h += detailHTML(S.view) + '</div>'; }
     else {
-      h += '<section class="lede"><div><h1>' + WL + ' watchlist protocols, ranked by implied value</h1><p>The watchlist is the floor: every protocol with at least $' + Math.round(D.floor / 1e6) + 'M of TVL and no token on record. The radar adds every other rankable pre-token protocol, so the board is the whole pre-token universe the snapshot can rank. Implied value is a model, not a promise and never a price.</p></div><div class="facts">' +
+      h += '<section class="lede"><div><h1>' + WL + ' watchlist protocols, ranked by implied value</h1><p>The watchlist is the floor: every protocol with at least $' + Math.round(D.floor / 1e6) + 'M of TVL and no token on record. The radar adds every other rankable pre-token protocol, so the board is the whole pre-token universe the snapshot can rank. Implied value is a model, not a promise and never a price.</p><p class="formula-line">Implied = TVL × multiple × growth × maturity × breadth</p></div><div class="facts">' +
         '<div class="fact"><span>Watchlist covered</span><b>' + WL + ' / ' + WL + '</b></div>' +
         '<div class="fact"><span>Pre-token rows scored</span><b>' + ROWS.length + '</b></div>' +
         '<div class="fact"><span>Early rows beyond the watchlist</span><b>' + (ROWS.length - WL) + '</b></div>' +
         '<div class="fact"><span>Live-token protocols set aside</span><b>' + LIVE.length + '</b></div></div></section>';
-      h += '<div class="controls"><div class="field"><label for="q">Search</label><input type="search" id="q" placeholder="Search name, category or chain" value="' + esc(S.q) + '" aria-label="Search the board"></div>' +
+      h += '<div class="controls"><div class="field"><label for="q">Search</label><input type="search" id="q" placeholder="Search name or category" value="' + esc(S.q) + '" aria-label="Search the board"></div>' +
         '<div class="field"><label for="cat">Category</label><select id="cat" aria-label="Filter by category">' + opts(D.cats, S.cat, 'All categories') + '</select></div>' +
         '<div class="field"><label for="chain">Chain</label><select id="chain" aria-label="Filter by chain">' + opts(D.chains, S.chain, 'All chains') + '</select></div>' +
         '<div class="field"><label for="min">Min TVL</label><select id="min" aria-label="Minimum TVL">' + mins.map(function (m) { return '<option value="' + m[0] + '"' + (S.min === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></div>' +

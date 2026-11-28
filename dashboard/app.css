@@ -25,13 +25,14 @@ button{cursor:pointer}
 .brand b{font-family:var(--num);font-size:13px;letter-spacing:.04em;color:var(--muted);font-weight:500}
 .topmeta{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;color:var(--muted);font-size:13px}
 .topmeta span{white-space:nowrap}
-.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:32px;padding:28px 0 20px}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:32px;padding:20px 0 14px}
 .lede p{color:var(--muted);max-width:62ch;margin-top:8px}
+.formula-line{font-family:var(--num);font-size:13px;color:var(--amber2);margin-top:12px}
 .facts{display:grid;gap:8px;align-content:start;border-left:1px solid var(--border);padding-left:24px}
 .fact{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .fact b{font-family:var(--num);font-size:15px;font-weight:500}
 .fact span{color:var(--muted);font-size:13px}
-.controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:16px 0;border-top:1px solid var(--border)}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
 .field{display:grid;gap:4px}
 .field label,.field>span{color:var(--muted);font-size:12px}
 .field input,.field select{min-height:36px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r);background:var(--panel);min-width:150px}
@@ -78,14 +79,14 @@ tbody tr.sel{background:#1a2a48}
 .detail{padding:4px 0}
 .dhead{display:flex;align-items:start;justify-content:space-between;gap:16px}
 .dhead .sub{margin-top:4px}
-.dsec{margin-top:24px;padding-top:16px;border-top:1px solid var(--border)}
+.dsec{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
 .dsec h3{margin-bottom:8px}
-.eq{display:grid;gap:8px;font-family:var(--num);font-size:13px;max-width:560px}
+.eq{display:grid;gap:6px;font-family:var(--num);font-size:13px;max-width:560px}
 .eq div{display:flex;justify-content:space-between;gap:12px}
 .eq span{color:var(--muted)}
 .eq .tot{border-top:1px solid var(--border);padding-top:8px}
 .eq .tot b{color:var(--amber2)}
-.steps{margin:0;padding-left:20px;display:grid;gap:12px}
+.steps{margin:0;padding-left:20px;display:grid;gap:8px}
 .steps li{padding-left:4px}
 .steps b{display:block;font-weight:500}
 .cost{color:var(--muted);font-size:12px;font-family:var(--num)}
